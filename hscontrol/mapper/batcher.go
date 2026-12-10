@@ -129,6 +129,11 @@ func generateMapResponse(
 			currentPeerIDs = append(currentPeerIDs, peer.ID().NodeID())
 		}
 
+		// Policy does not reach WireGuard-only peers, so it cannot remove them.
+		for _, cp := range mapper.state.GetWireGuardConnectionsWithPeersForNode(nodeID) {
+			currentPeerIDs = append(currentPeerIDs, cp.Peer.ID.NodeID())
+		}
+
 		removed = nc.computePeerDiff(currentPeerIDs)
 		resp, err = mapper.policyChangeResponse(nodeID, version, currentPeers)
 	} else if isSelfUpdate {

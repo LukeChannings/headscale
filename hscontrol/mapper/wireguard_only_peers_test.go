@@ -79,6 +79,23 @@ func TestWireGuardOnlyPeerInFullMap(t *testing.T) {
 	require.Nil(t, findPeer(resps[0].Peers, peer.ID.NodeID()), "a node without a connection does not")
 }
 
+func TestWireGuardOnlyPeerSurvivesPolicyChange(t *testing.T) {
+	m, nodes, peer := wireGuardOnlyPeerFixture(t)
+
+	nc := newMockNodeConnection(nodes[0].ID())
+
+	resps, err := generateMapResponse(nc, m, change.FullUpdate())
+	require.NoError(t, err)
+	nc.updateSentPeers(resps[0])
+
+	resps, err = generateMapResponse(nc, m, change.PolicyChange())
+	require.NoError(t, err)
+
+	for _, r := range resps {
+		require.NotContains(t, r.PeersRemoved, peer.ID.NodeID(), "the policy does not reach the peer")
+	}
+}
+
 func TestWireGuardOnlyPeerLeavesWithItsConnection(t *testing.T) {
 	m, nodes, peer := wireGuardOnlyPeerFixture(t)
 
