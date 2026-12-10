@@ -30,6 +30,14 @@ in
     '';
     example = "https://headscale.example.com";
   };
+  tailnet_display_name = lib.mkOption {
+    type = lib.types.str;
+    default = "";
+    description = ''
+      The tailnet's name in client UIs. Empty shows the hostname of `server_url`.
+    '';
+    example = "Example";
+  };
   listen_addr = lib.mkOption {
     type = t.listenAddr;
     default = "0.0.0.0:8080";

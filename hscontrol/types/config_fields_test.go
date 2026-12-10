@@ -46,6 +46,7 @@ func TestConfigFields(t *testing.T) {
 	// schema on its own.
 	wantPaths := []string{
 		"server_url",
+		"tailnet_display_name",
 		"listen_addr",
 		"metrics_listen_addr",
 		"unix_socket",

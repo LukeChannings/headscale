@@ -2,6 +2,7 @@ package mapper
 
 import (
 	"cmp"
+	"encoding/json"
 	"errors"
 	"net/netip"
 	"slices"
@@ -13,6 +14,7 @@ import (
 	"github.com/juanfont/headscale/hscontrol/util/zlog/zf"
 	"github.com/rs/zerolog/log"
 	"tailscale.com/tailcfg"
+	"tailscale.com/tailcfg/nodecap"
 	"tailscale.com/types/views"
 	"tailscale.com/util/multierr"
 )
@@ -123,6 +125,20 @@ func (b *MapResponseBuilder) WithSelfNode() *MapResponseBuilder {
 	tailnode.Cap, tailnode.Online, tailnode.LastSeen = 0, nil, nil
 
 	tailnode.Hostinfo = types.SelfHostinfo(tailnode.Hostinfo)
+
+	if name := b.mapper.cfg.TailnetDisplayName; name != "" {
+		encoded, err := json.Marshal(name)
+		if err != nil {
+			b.addError(err)
+			return b
+		}
+
+		if tailnode.CapMap == nil {
+			tailnode.CapMap = tailcfg.NodeCapMap{}
+		}
+
+		tailnode.CapMap[nodecap.TailnetDisplayName] = []tailcfg.RawMessage{tailcfg.RawMessage(encoded)}
+	}
 
 	b.resp.Node = tailnode
 

@@ -97,6 +97,32 @@ The URL clients connect to, with its `http://` or `https://` scheme, e.g. `https
     services.headscale.settings.server_url = "https://headscale.example.com";
     ```
 
+## `tailnet_display_name` { #tailnet_display_name data-toc-label="tailnet_display_name" }
+
+- **Type:** [string](#type-string)
+- **Default:** `""`
+- **Env:** `HEADSCALE_TAILNET_DISPLAY_NAME`
+
+The tailnet's name in client UIs. Empty shows the hostname of [`server_url`](#server_url).
+
+=== "YAML"
+
+    ```yaml
+    tailnet_display_name: Example
+    ```
+
+=== "Environment"
+
+    ```shell
+    export HEADSCALE_TAILNET_DISPLAY_NAME=Example
+    ```
+
+=== "NixOS"
+
+    ```nix
+    services.headscale.settings.tailnet_display_name = "Example";
+    ```
+
 ## `listen_addr` { #listen_addr data-toc-label="listen_addr" }
 
 - **Type:** [listen address](#type-listen-address)

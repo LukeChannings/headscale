@@ -157,6 +157,10 @@ type Config struct { //nolint:recvcheck // MarshalJSON reads a value, so a Confi
 	// instance to have a `server_url` inside the MagicDNS namespace.
 	ServerURL string `example:"\"https://headscale.example.com\"" koanf:"server_url"`
 
+	// TailnetDisplayName is the tailnet's name in client UIs. Empty shows
+	// the hostname of `server_url`.
+	TailnetDisplayName string `example:"\"Example\"" koanf:"tailnet_display_name"`
+
 	// Addr is the host:port the server listens on for clients, the API and
 	// the web pages. It serves HTTPS when `tls.cert_path` or
 	// `tls.acme.hostname` is set, plain HTTP otherwise. The default listens
