@@ -208,6 +208,14 @@ func (b *MapResponseBuilder) WithUserProfiles(peers views.Slice[types.NodeView])
 
 	b.resp.UserProfiles = generateUserProfiles(node, peers)
 
+	for _, cp := range b.mapper.state.GetWireGuardConnectionsWithPeersForNode(b.nodeID) {
+		id := tailcfg.UserID(cp.Peer.UserID) //nolint:gosec // user IDs fit in int64
+
+		if !slices.ContainsFunc(b.resp.UserProfiles, func(p tailcfg.UserProfile) bool { return p.ID == id }) {
+			b.resp.UserProfiles = append(b.resp.UserProfiles, cp.Peer.User.TailscaleUserProfile())
+		}
+	}
+
 	if node.IsTagged() {
 		fqdn, err := node.GetFQDN(b.mapper.cfg.DNSConfig.BaseDomain)
 		if err != nil {
@@ -261,13 +269,23 @@ func (b *MapResponseBuilder) WithPacketFilters() *MapResponseBuilder {
 	return b
 }
 
-// WithPeers adds full peer list with policy filtering (for full map response).
+// WithPeers adds full peer list with policy filtering (for full map response),
+// and the WireGuard-only peers the node has a connection to. Those are only
+// ever sent whole: a change to them reaches a node as a full peer list.
 func (b *MapResponseBuilder) WithPeers(peers views.Slice[types.NodeView]) *MapResponseBuilder {
 	tailPeers, err := b.buildTailPeers(peers)
 	if err != nil {
 		b.addError(err)
 		return b
 	}
+
+	for _, cp := range b.mapper.state.GetWireGuardConnectionsWithPeersForNode(b.nodeID) {
+		tailPeers = append(tailPeers, cp.Peer.ToTailcfgNode(cp.Connection))
+	}
+
+	slices.SortStableFunc(tailPeers, func(a, b *tailcfg.Node) int {
+		return cmp.Compare(a.ID, b.ID)
+	})
 
 	b.resp.Peers = tailPeers
 

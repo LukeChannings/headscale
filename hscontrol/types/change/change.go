@@ -687,3 +687,15 @@ func ExtraRecords() Change {
 
 	return c
 }
+
+// WireGuardOnlyPeersChanged returns a [Change] for when the WireGuard-only
+// peers nodeID connects to change. They are not in the NodeStore peer map, so
+// the node gets its whole peer list again, and the batcher sends whatever left
+// it as removed.
+func WireGuardOnlyPeersChanged(nodeID types.NodeID) Change {
+	return Change{
+		Reason:       "wireguard-only peers changed",
+		TargetNode:   nodeID,
+		SendAllPeers: true,
+	}
+}

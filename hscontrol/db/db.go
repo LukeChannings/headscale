@@ -132,6 +132,11 @@ func newHeadscaleDatabase(ctx context.Context, cfg *types.Config, exclusive bool
 			return err
 		}
 
+		err = ensureWireGuardOnlyPeerTables(tx)
+		if err != nil {
+			return err
+		}
+
 		// Drop all indexes (both GORM-created and potentially pre-existing ones)
 		// to ensure we can recreate them in the correct format
 		dropIndexes := []string{
@@ -953,6 +958,13 @@ WHERE tags IS NOT NULL AND tags != '[]' AND tags != '' AND tags != 'null'
 			// flag keeps meaning what it meant.
 			ID:       "202611252300-credential-first-used",
 			Migrate:  addCredentialFirstUsed,
+			Rollback: func(db *gorm.DB) error { return nil },
+		},
+		{
+			// External WireGuard peers (such as a VPN provider's relays) and
+			// the nodes that may use each, with that node's address towards it.
+			ID:       "202612100000-wireguard-only-peers",
+			Migrate:  ensureWireGuardOnlyPeerTables,
 			Rollback: func(db *gorm.DB) error { return nil },
 		},
 	}

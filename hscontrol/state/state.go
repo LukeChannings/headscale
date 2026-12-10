@@ -300,6 +300,9 @@ type State struct {
 	// pings tracks pending ping requests and their response channels.
 	pings *pingTracker
 
+	// wgPeers is the WireGuard-only peers and their connections.
+	wgPeers wireGuardOnlyPeers
+
 	// sshCheckAuth tracks when source nodes last completed SSH check auth.
 	//
 	// For rules without explicit checkPeriod (default 12h), auth covers any
@@ -644,6 +647,13 @@ func NewState(ctx context.Context, cfg *types.Config) (_ *State, err error) {
 
 	s.policyFacts = policyFacts{kept: kept, keptKnown: true, refused: refused}
 	s.settleWarnings()
+
+	_, err = s.loadWireGuardOnlyPeers()
+	if err != nil {
+		nodeStore.Stop()
+
+		return nil, err
+	}
 
 	// Last: NewLRU starts the TTL sweeper goroutine, which only Close stops.
 	s.authCache = expirable.NewLRU[types.AuthID, *types.AuthRequest](
@@ -996,6 +1006,8 @@ func (s *State) DeleteUserIf(userID types.UserID, withNodes, dryRun bool, expect
 	log.Info().Uint64(zf.UserID, uint64(del.User.ID)).Str(zf.UserName, del.User.Name).
 		Int(zf.UserNodeCount, len(del.Nodes)).Int(zf.UserAuthKeyCount, len(del.AuthKeys)).Int(zf.UserAPIKeyCount, len(del.APIKeys)).
 		Msg("user deleted")
+
+	changes = append(changes, s.reloadWireGuardOnlyPeers()...)
 
 	return del, append(changes, s.policyAfterUserDelete(genBefore)...), nil
 }
