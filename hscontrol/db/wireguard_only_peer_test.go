@@ -94,6 +94,23 @@ func TestWireGuardOnlyPeers(t *testing.T) {
 	require.Len(t, peers, 1)
 	require.Equal(t, peer.Endpoints, peers[0].Endpoints)
 
+	alloc, err := NewIPAllocator(
+		hsdb,
+		new(netip.MustParsePrefix("100.64.0.0/10")),
+		new(netip.MustParsePrefix("fd7a:115c:a1e0::/48")),
+		types.IPAllocationStrategySequential,
+	)
+	require.NoError(t, err)
+
+	for _, ip := range peer.IPs() {
+		require.True(
+			t,
+			alloc.InUseForTesting(ip),
+			"a peer's address %s is not handed to a node",
+			ip,
+		)
+	}
+
 	require.NoError(
 		t,
 		hsdb.Write(

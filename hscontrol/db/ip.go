@@ -85,6 +85,24 @@ func NewIPAllocator(
 		if err != nil {
 			return nil, fmt.Errorf("reading IPv6 addresses from database: %w", err)
 		}
+
+		// WireGuard-only peers take their addresses from the same pool.
+		var wg4s, wg6s []sql.NullString
+
+		err = db.Read(func(rx *gorm.DB) error {
+			err := rx.Model(&types.WireGuardOnlyPeer{}).Pluck("ipv4", &wg4s).Error
+			if err != nil {
+				return err
+			}
+
+			return rx.Model(&types.WireGuardOnlyPeer{}).Pluck("ipv6", &wg6s).Error
+		})
+		if err != nil {
+			return nil, fmt.Errorf("reading WireGuard-only peer addresses from database: %w", err)
+		}
+
+		v4s = append(v4s, wg4s...)
+		v6s = append(v6s, wg6s...)
 	}
 
 	var ips netipx.IPSetBuilder
