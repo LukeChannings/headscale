@@ -760,6 +760,14 @@ var scopes002 = map[string]string{
 	"setPolicy":           "policy_file",
 	"reloadPolicy":        "policy_file",
 	"getConfig":           "all",
+
+	"listWireGuardOnlyPeers":    "devices:core:read",
+	"getWireGuardOnlyPeer":      "devices:core:read",
+	"createWireGuardOnlyPeer":   "devices:core",
+	"replaceWireGuardOnlyPeer":  "devices:core",
+	"deleteWireGuardOnlyPeer":   "devices:core",
+	"putWireGuardConnection":    "devices:core",
+	"deleteWireGuardConnection": "devices:core",
 }
 
 func TestScopesAre002s(t *testing.T) {
